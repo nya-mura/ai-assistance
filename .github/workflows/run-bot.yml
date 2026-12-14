@@ -1,0 +1,41 @@
+name: Run Telegram Bot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install python-telegram-bot pandas
+
+      - name: Run bot.py for ~10 minutes
+        run: |
+          echo "Starting bot at $(date -u)"
+          timeout --signal=TERM --kill-after=30s 600 python bot.py || status=$?
+          echo "Bot stopped at $(date -u) (exit: ${status:-0})"
+          if [ "${status:-0}" -ne 0 ] && [ "${status:-0}" -ne 124 ] && [ "${status:-0}" -ne 143 ]; then
+            echo "bot.py failed with exit code ${status}" >&2
+            exit "${status}"
+          fi
+
+      - name: Action finished
+        if: always()
+        run: echo "Workflow complete after the 10-minute bot run."
