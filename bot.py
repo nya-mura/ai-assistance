@@ -15,7 +15,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Run PyTorch inference off the main async loop
     prob = await asyncio.to_thread(predict, message.text)
-    label = "Not Important" if prob >= 0.5 else "Important"
+    label = "Important" if prob >= 0.5 else "Not Important"
 
     # Replies directly to the specific message (keeps group chats organized)
     await message.reply_text(f"{label} ({prob:.1%})")
